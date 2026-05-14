@@ -163,117 +163,109 @@
     </div>
 
     <script>
-        document.addEventListener('DOMContentLoaded', function () {
-            const modal = document.getElementById('modal');
-            const addProductBtn = document.getElementById('add-product-btn');
-            const closeBtn = document.querySelector('.close');
-            const saveProductBtn = document.getElementById('save-product-btn');
-            const productForm = document.getElementById('product-form');
-            const productList = document.getElementById('product-list');
-            let editingProductId = null;
+document.addEventListener('DOMContentLoaded', function () {
+    const modal = document.getElementById('modal');
+    const addProductBtn = document.getElementById('add-product-btn');
+    const closeBtn = document.querySelector('.close');
+    const productForm = document.getElementById('product-form');
+    const productList = document.getElementById('product-list');
+    let editingProductId = null;
 
-            addProductBtn.addEventListener('click', function () {
-                document.getElementById('modal-title').innerText = 'Add Product';
-                productForm.reset();
-                editingProductId = null;
-                modal.style.display = 'block';
-            });
+    function fetchAndDisplayProducts() {
+        fetch('/Table_2/GetProducts')
+            .then(r => r.json())
+            .then(items => {
+                productList.innerHTML = '';
+                items.forEach(p => {
+                    const wrapper = document.createElement('div');
+                    wrapper.className = 'product-item';
+                    wrapper.id = `product-${p.Id}`;
+                    wrapper.innerHTML = `
+                        <h3>${p.Name}</h3>
+                        <p>Category: ${p.Category}</p>
+                        <p>Price: $${p.Price}</p>
+                        <p>Amount: ${p.Amount ?? 0}</p>
+                        <button class="edit-btn" data-id="${p.Id}">Edit</button>
+                        <button class="delete-btn" data-id="${p.Id}">Delete</button>
+                    `;
+                    productList.appendChild(wrapper);
+                });
+            })
+            .catch(console.error);
+    }
 
-            closeBtn.addEventListener('click', function () {
+    fetchAndDisplayProducts();
+
+    addProductBtn.addEventListener('click', function () {
+        document.getElementById('modal-title').innerText = 'Add Product';
+        productForm.reset();
+        editingProductId = null;
+        modal.style.display = 'block';
+    });
+
+    closeBtn.addEventListener('click', function () { modal.style.display = 'none'; });
+    window.addEventListener('click', function (event) { if (event.target == modal) modal.style.display = 'none'; });
+
+    productForm.addEventListener('submit', function (event) {
+        event.preventDefault();
+
+        const payload = {
+            name: document.getElementById('name').value,
+            category: document.getElementById('category').value,
+            date: document.getElementById('date').value,
+            image: document.getElementById('image').value,
+            price: parseFloat(document.getElementById('price').value) || 0,
+            amount: parseInt(document.getElementById('product-amount')?.value || '0') || 0
+        };
+
+        fetch('/Table_2/Admin', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        })
+        .then(r => r.json())
+        .then(resp => {
+            if (resp.success) {
                 modal.style.display = 'none';
-            });
+                fetchAndDisplayProducts();
+            } else {
+                alert(resp.message || 'Save failed');
+            }
+        })
+        .catch(console.error);
+    });
 
-            window.addEventListener('click', function (event) {
-                if (event.target == modal) {
-                    modal.style.display = 'none';
-                }
-            });
+    productList.addEventListener('click', function (event) {
+        if (event.target.classList.contains('edit-btn')) {
+            const productId = event.target.getAttribute('data-id');
+            const productItem = document.getElementById(`product-${productId}`);
+            document.getElementById('modal-title').innerText = 'Edit Product';
+            document.getElementById('name').value = productItem.querySelector('h3').innerText;
+            document.getElementById('category').value = productItem.querySelector('p').innerText.replace('Category: ', '');
+            document.getElementById('price').value = productItem.querySelector('p:nth-child(3)').innerText.replace('Price: $', '');
+            document.getElementById('product-id').value = productId;
+            editingProductId = productId;
+            modal.style.display = 'block';
+        }
 
-            productForm.addEventListener('submit', function (event) {
-                event.preventDefault();
-                const name = document.getElementById('name').value;
-                const description = document.getElementById('description').value;
-                const price = document.getElementById('price').value;
-                const category = document.getElementById('category').value;
-                const date = document.getElementById('date').value;
-                const image = document.getElementById('image').value;
-                // Construct JSON object to send to the server
-                const productData = {
-                    Name: name,
-                    Description: description,
-                    Price: price,
-                    Category: category,
-                    Date: date,
-                    Image: image
-                };
-
-                // Make an AJAX call to save the product data
-                fetch('/Table_2/Admin', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json'
-                    },
-                    body: JSON.stringify(productData)
-                })
-                    .then(response => {
-                        if (!response.ok) {
-                            throw new Error('Failed to save product');
-                        }
-                        return response.json();
-                    })
-                    .then(data => {
-                        // Update UI or perform any necessary actions after successful addition
-                        modal.style.display = 'none';
-                        // Reload product list or update UI accordingly
-                        // (you may fetch the updated list from the server and render it)
-                    })
-                    .catch(error => {
-                        console.error('Error:', error);
-                    });
-            });
-
-
-            // Edit product
-            productList.addEventListener('click', function (event) {
-                if (event.target.classList.contains('edit-btn')) {
-                    const productId = event.target.getAttribute('data-id');
-                    const productItem = document.getElementById(`product-${productId}`);
-                    const productName = productItem.querySelector('h3').innerText;
-                    const productDescription = productItem.querySelector('p').innerText;
-                    const productPrice = productItem.querySelector('p:nth-child(3)').innerText.replace('Price: $', '');
-
-                    document.getElementById('modal-title').innerText = 'Edit Product';
-                    document.getElementById('name').value = productName;
-                    document.getElementById('description').value = productDescription;
-                    document.getElementById('price').value = productPrice;
-                    document.getElementById('product-id').value = productId;
-                    editingProductId = productId;
-                    modal.style.display = 'block';
-                }
-            });
-            productList.addEventListener('click', function (event) {
-                if (event.target.classList.contains('delete-btn')) {
-                    const productId = event.target.getAttribute('data-id');
-                    if (confirm('Are you sure you want to delete this product?')) {
-                        fetch(`/Table_2/Admin/${productId}`, {
-                            method: 'POST'
-                        })
-                            .then(response => {
-                                if (response.ok) {
-                                    fetchAndDisplayProducts(); // Refresh product list after successful deletion
-                                } else {
-                                    throw new Error('Failed to delete product');
-                                }
-                            })
-                            .catch(error => {
-                                console.error('Error deleting product:', error);
-                            });
-
-                    }
-                }
-            });
-        });
-    </script>
+        if (event.target.classList.contains('delete-btn')) {
+            const productId = event.target.getAttribute('data-id');
+            if (!confirm('Are you sure you want to delete this product?')) return;
+            fetch('/Table_2/DeleteProduct', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ id: productId })
+            })
+            .then(r => r.json())
+            .then(resp => {
+                if (resp.success) fetchAndDisplayProducts();
+                else alert(resp.message || 'Delete failed');
+            })
+            .catch(console.error);
+        }
+    });
+});
+</script>
     <label>@ViewBag.ErrorMessage</label>
 </body>
 </html>

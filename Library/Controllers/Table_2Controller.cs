@@ -16,8 +16,8 @@ using System.Xml;
 using System.IO;
 using System.Security.Cryptography;
 using System.Text;
-
-
+using Library.CurrenciesService;
+using Library.IdService;
 
 namespace OnlineShop.Controllers
 {
@@ -34,20 +34,21 @@ namespace OnlineShop.Controllers
             using (Aes aesAlg = Aes.Create())
             {
                 aesAlg.Key = key;
-                aesAlg.IV = new byte[16]; 
+                aesAlg.IV = new byte[16];
 
                 ICryptoTransform encryptor = aesAlg.CreateEncryptor(aesAlg.Key, aesAlg.IV);
 
                 byte[] encryptedBytes;
 
-                using (var msEncrypt = new System.IO.MemoryStream())
+                using (var msEncrypt = new MemoryStream())
                 {
                     using (var csEncrypt = new CryptoStream(msEncrypt, encryptor, CryptoStreamMode.Write))
                     {
-                        using (var swEncrypt = new System.IO.StreamWriter(csEncrypt))
+                        using (var swEncrypt = new StreamWriter(csEncrypt))
                         {
                             swEncrypt.Write(plainText);
                         }
+
                         encryptedBytes = msEncrypt.ToArray();
                     }
                 }
@@ -55,9 +56,10 @@ namespace OnlineShop.Controllers
                 return Convert.ToBase64String(encryptedBytes);
             }
         }
+
         private byte[] GenerateRandomKey()
         {
-            byte[] key = new byte[32]; 
+            byte[] key = new byte[32];
 
             using (RNGCryptoServiceProvider rng = new RNGCryptoServiceProvider())
             {
@@ -66,9 +68,10 @@ namespace OnlineShop.Controllers
 
             return key;
         }
+
         public ActionResult YourAction()
         {
-            var books = db.Book.ToList();
+            var books = db.Product.ToList();
             var payments = p.payment2.ToList();
 
             var viewModel = new BooksAndPaymentsViewModel
@@ -80,21 +83,46 @@ namespace OnlineShop.Controllers
             return View(viewModel);
         }
 
-        //private sign_up1 d = new sign_up1();
-        //private sign_up d = new sign_up();
-        // GET: Table_1
         [HttpGet]
         public ActionResult AddOrEdit(int id = 0)
         {
-
             Table_2 table_1 = new Table_2();
-
             return View(table_1);
         }
+
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public ActionResult AddOrEdit(Table_2 table1)
         {
+            if (!ModelState.IsValid)
+            {
+                return View("AddOrEdit", table1);
+            }
 
+            try
+            {
+                var client = new IdToolsWCFClient("BasicHttpsBinding_IIdToolsWCF");
+
+                bool isValidId = client.CheckIsraelIdNum(table1.UserId);
+
+                client.Close();
+
+                if (!isValidId)
+                {
+                    ViewBag.DuplicateMessage = "Invalid ID number";
+                    return View("AddOrEdit", table1);
+                }
+            }
+            //catch
+            //{
+            //    ViewBag.DuplicateMessage = "Could not validate ID service";
+            //    return View("AddOrEdit", table1);
+            //}
+            catch (Exception ex)
+            {
+                ViewBag.DuplicateMessage = ex.Message;
+                return View("AddOrEdit", table1);
+            }
 
             using (sign_up7 m = new sign_up7())
             {
@@ -103,12 +131,15 @@ namespace OnlineShop.Controllers
                     ViewBag.DuplicateMessage = "username exist";
                     return View("AddOrEdit", table1);
                 }
+
                 m.Table_2.Add(table1);
                 m.SaveChanges();
             }
+
             ViewBag.SuccessMessage = "sign successful";
             return View("AddOrEdit", new Table_2());
         }
+
         [HttpGet]
         public ActionResult Login()
         {
@@ -118,60 +149,77 @@ namespace OnlineShop.Controllers
         [HttpPost]
         public ActionResult Login(Table_2 user)
         {
+            if (user.Username == "Admin" && user.Password == "Admin123")
+            {
+                return RedirectToAction("Index", "Table_2");
+            }
+
             using (sign_up7 m = new sign_up7())
             {
-                var userInDb = m.Table_2.FirstOrDefault(u => u.Username == user.Username && u.Password == user.Password);
+                var userInDb = m.Table_2.FirstOrDefault(u =>
+                    u.Username == user.Username &&
+                    u.UserId == user.UserId &&
+                    u.Password == user.Password);
                 if (userInDb != null)
                 {
-                    if (user.Username == "Admin")
-                    {
-                        return RedirectToAction("Index");
-                    }
-
                     return RedirectToAction("Products", "Table_2");
                 }
                 else
                 {
-
                     ViewBag.ErrorMessage = "Invalid username or password.";
                     return View();
                 }
             }
         }
+
         [HttpGet]
         public ActionResult Products()
         {
-            BooksAndPaymentsViewModel Wproductd = new BooksAndPaymentsViewModel();
+            try
+            {
+                var client = new IsraelExchangeServiceSoapClient("IsraelExchangeServiceSoap");
 
-            return View(db.Book.ToList());
+                double usdRate = double.Parse(client.GetRateByCurrency("USD"));
+                double eurRate = double.Parse(client.GetRateByCurrency("EUR"));
+
+                ViewBag.UsdRate = usdRate;
+                ViewBag.EurRate = eurRate;
+            }
+            catch
+            {
+                ViewBag.UsdRate = 3.7;
+                ViewBag.EurRate = 4.0;
+            }
+
+            return View(db.Product.ToList());
         }
 
         [HttpGet]
         public ActionResult Onsale()
         {
-            return View(db.Book.ToList());
+            return View(db.Product.ToList());
         }
+
         [HttpGet]
         public ActionResult payment()
         {
             payment2 table_1 = new payment2();
             return View(table_1);
         }
+
         [HttpPost]
         [ValidateAntiForgeryToken]
         public List<Book> GetItems()
         {
-            // Implement logic to query database and return list of items
-            return db.Book.ToList();
+            return db.Product.ToList();
         }
-
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        //the newest version(test)[Bind(Include = "cardholder,cardnum,expdate,cvv,id")]
-        public ActionResult payment( payment2 table, string hiddenInput)
+        public ActionResult payment(payment2 table, string hiddenInput)
         {
             string[] items = hiddenInput.Split(',');
+
             if (ModelState.IsValid)
             {
                 byte[] encryptionKey = GenerateRandomKey();
@@ -180,80 +228,81 @@ namespace OnlineShop.Controllers
                 table.cardnum = encryptedcardnum;
 
                 table.count1 = int.Parse(items[1]);
+
                 using (sign_up1 m = new sign_up1())
                 {
-                   
-
                     m.payment2.Add(table);
                     m.SaveChanges();
-                   
-                        string asd = items[0];
-                        // Find the book to update
-                        var bookToUpdate = db.Book.FirstOrDefault(b => b.name == asd);
+
+                    string asd = items[0];
+
+                    var bookToUpdate = db.Product.FirstOrDefault(b => b.name == asd);
+
+                    if (bookToUpdate != null)
+                    {
                         var entity = new messagee
                         {
                             message1 = "The amount of book " + bookToUpdate.name + " is now zero. Please restock.",
                             bookn = bookToUpdate.name
                         };
 
-                        if (bookToUpdate != null)
+                        bookToUpdate.amount -= int.Parse(items[1]);
+
+                        if (bookToUpdate.amount < 0)
                         {
-                            // Decrease the amount by the quantity purchased
-                            bookToUpdate.amount -= int.Parse(items[1]);
+                            bookToUpdate.amount = 0;
+                        }
 
-                            // Ensure the amount doesn't go below zero
+                        db.SaveChanges();
 
-                            if (bookToUpdate.amount < 0)
-                            {
-                                bookToUpdate.amount = 0;
-                            }
-
-                            db.SaveChanges();
-                            if (bookToUpdate.amount == 0)
-                            {
-                                s.messagee.Add(entity);
-                                s.SaveChanges();
-                            TempData["SuccessMessage"] = "Payment successful!";
-                            return RedirectToAction("payment");
-                            }
-
+                        if (bookToUpdate.amount == 0)
+                        {
+                            s.messagee.Add(entity);
+                            s.SaveChanges();
 
                             TempData["SuccessMessage"] = "Payment successful!";
                             return RedirectToAction("payment");
-                        } 
+                        }
+
+                        TempData["SuccessMessage"] = "Payment successful!";
+                        return RedirectToAction("payment");
+                    }
                     else
                     {
-                        // Handle the case where the book with the provided name is not found
                         TempData["ErrorMessage"] = "Book not found!";
                         return RedirectToAction("payment");
                     }
                 }
             }
-          
+
             return View(table);
         }
 
-
         public ActionResult values()
         {
-            return View(db.Book.ToList());
+            return View(db.Product.ToList());
         }
+
         public ActionResult request()
         {
             return View();
         }
+
         public ActionResult Basket()
         {
             return View();
         }
+
         public ActionResult reqshow()
         {
             return View(d.request.ToList());
         }
+
         public ActionResult amount()
         {
             return View(s.messagee.ToList());
         }
+
         [HttpPost]
         [ValidateAntiForgeryToken]
         public ActionResult request([Bind(Include = "bookreq,amountreq")] request table)
@@ -263,18 +312,19 @@ namespace OnlineShop.Controllers
                 ViewBag.DuplicateMessage = "The book already in the library";
                 return View("request", table);
             }
-         
+
             d.request.Add(table);
             TempData["SuccessMessage1"] = "request sent";
             d.SaveChanges();
+
             return RedirectToAction("request");
-        
         }
+
         public ActionResult Index()
         {
-
-            return View(db.Book.ToList());
+            return View(db.Product.ToList());
         }
+
         [HttpGet]
         public ActionResult Details(string id)
         {
@@ -282,123 +332,114 @@ namespace OnlineShop.Controllers
             {
                 return new HttpStatusCodeResult(HttpStatusCode.BadRequest);
             }
-            Book table_2 = db.Book.Find(id);
+
+            Book table_2 = db.Product.Find(id);
+
             if (table_2 == null)
             {
                 return HttpNotFound();
             }
+
             return View(table_2);
         }
 
         public ActionResult Fantacy()
         {
-            return View(db.Book.ToList());
+            return View(db.Product.ToList());
         }
+
         public ActionResult Romance()
         {
-            return View(db.Book.ToList());
+            return View(db.Product.ToList());
         }
+
         public ActionResult answer()
         {
             return View(r.message3.ToList());
         }
+
         public ActionResult Create()
         {
             return View();
         }
 
-        // POST: Table_21/Create
-        // To protect from overposting attacks, enable the specific properties you want to bind to, for 
-        // more details see https://go.microsoft.com/fwlink/?LinkId=317598.
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public ActionResult Create([Bind(Include = "name,price,amount,category,date,image,age,onsale")] Book table,request req)
+        public ActionResult Create([Bind(Include = "name,price,amount,category,date,image,age,onsale")] Book table, request req)
         {
-            if (db.Book.Any(u => u.name == table.name))
+            if (db.Product.Any(u => u.name == table.name))
             {
                 ViewBag.DuplicateMessage = "name exist";
                 return View("Create", table);
             }
 
-            
             var bookToUpdate = d.request.FirstOrDefault(b => b.bookreq == table.name);
 
             if (bookToUpdate != null)
             {
-
                 var entity = new message3
                 {
                     bk = bookToUpdate.bookreq,
-                    message4  = "The book "+ bookToUpdate.bookreq+ " is now available"
+                    message4 = "The book " + bookToUpdate.bookreq + " is now available"
                 };
+
                 r.message3.Add(entity);
                 r.SaveChanges();
-                db.Book.Add(table);
+
+                db.Product.Add(table);
                 ViewBag.SuccessMessage = "sign successful";
                 db.SaveChanges();
-                return RedirectToAction("index");
 
+                return RedirectToAction("Index");
             }
 
-            db.Book.Add(table);
+            db.Product.Add(table);
             ViewBag.SuccessMessage = "sign successful";
             db.SaveChanges();
+
             return RedirectToAction("Index");
-          
         }
+
         [HttpGet]
         public ActionResult Edit(string id)
         {
-           
-            Book table = db.Book.Find(id);
-         
+            Book table = db.Product.Find(id);
             return View(table);
-            
         }
 
-
-        // To protect from overposting attacks, enable the specific properties you want to bind to, for 
-        // more details see https://go.microsoft.com/fwlink/?LinkId=317598.
         [HttpPost]
         [ValidateAntiForgeryToken]
         public ActionResult Edit([Bind(Include = "name,price,amount,category,date,onsale")] Book table)
         {
-
             db.Entry(table).State = EntityState.Modified;
             db.SaveChanges();
+
             return RedirectToAction("Index");
-
-          
         }
-
-
 
         [HttpGet]
         public ActionResult Delete(string id)
         {
-            Book table = db.Book.Find(id);
-          
+            Book table = db.Product.Find(id);
             return View(table);
         }
-
 
         [HttpPost, ActionName("Delete")]
         [ValidateAntiForgeryToken]
         public ActionResult DeleteConfirmed(string id)
         {
-            Book table = db.Book.Find(id);
-            db.Book.Remove(table);
+            Book table = db.Product.Find(id);
+            db.Product.Remove(table);
             db.SaveChanges();
+
             return RedirectToAction("Index");
         }
+
         public ActionResult Delete1(string id)
         {
-
             request table = d.request.Find(id);
-
             return View(table);
         }
-
 
         [HttpPost, ActionName("Delete1")]
         [ValidateAntiForgeryToken]
@@ -407,17 +448,15 @@ namespace OnlineShop.Controllers
             request table = d.request.Find(id);
             d.request.Remove(table);
             d.SaveChanges();
+
             return RedirectToAction("reqshow");
         }
 
         public ActionResult Deletee(string id)
         {
-
             messagee table = s.messagee.Find(id);
-
             return View(table);
         }
-
 
         [HttpPost, ActionName("Deletee")]
         [ValidateAntiForgeryToken]
@@ -426,16 +465,15 @@ namespace OnlineShop.Controllers
             messagee table = s.messagee.Find(id);
             s.messagee.Remove(table);
             s.SaveChanges();
+
             return RedirectToAction("amount");
         }
+
         public ActionResult Delete9(string id)
         {
-
             message3 table = r.message3.Find(id);
-
             return View(table);
         }
-
 
         [HttpPost, ActionName("Delete9")]
         [ValidateAntiForgeryToken]
@@ -444,6 +482,7 @@ namespace OnlineShop.Controllers
             message3 table = r.message3.Find(id);
             r.message3.Remove(table);
             r.SaveChanges();
+
             return RedirectToAction("answer");
         }
 
@@ -453,8 +492,8 @@ namespace OnlineShop.Controllers
             {
                 db.Dispose();
             }
+
             base.Dispose(disposing);
         }
-
     }
 }

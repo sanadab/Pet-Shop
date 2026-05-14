@@ -15,20 +15,19 @@ namespace Library.Models
 
     public partial class Table_2
     {
-
         [Key]
-        [Required(ErrorMessage ="Username is required")]
+        [Required(ErrorMessage = "Username is required")]
         public string Username { get; set; }
 
-
-
         [Required(ErrorMessage = "Email is required")]
-        [EmailAddress(ErrorMessage ="invalid email format")]
+        [EmailAddress(ErrorMessage = "invalid email format")]
         public string Email { get; set; }
 
+        [Required(ErrorMessage = "ID is required")]
+        [RegularExpression(@"^\d{9}$", ErrorMessage = "ID must contain 9 digits")]
+        public string UserId { get; set; }
 
         [Required(ErrorMessage = "password is required")]
         public string Password { get; set; }
-      
     }
 }

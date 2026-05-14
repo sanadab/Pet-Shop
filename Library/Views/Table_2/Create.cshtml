@@ -1,7 +1,7 @@
 ﻿@model Library.Models.Book
 
 @{
-    ViewBag.Title = "Add A Book";
+    ViewBag.Title = "Add Product";
 }
 
 <!DOCTYPE html>
@@ -9,130 +9,174 @@
 <head>
     <title>@ViewBag.Title</title>
     <link href="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
+
     <style>
         body {
             font-family: Arial, sans-serif;
-            background-image: url('https://www.teahub.io/photos/full/82-828177_white-book-backgrounds-powerpoint-template.jpg'); /* Add your beautiful background image here */
+            background-image: url('https://images.unsplash.com/photo-1548199973-03cce0bbc87b?q=80&w=1920&auto=format&fit=crop');
             background-size: cover;
             background-position: center;
-            font-family: Arial, sans-serif;
-            background-color: #7f7f6e;
+            background-attachment: fixed;
             margin: 0;
             padding: 0;
+            min-height: 100vh;
+        }
+
+        .page-overlay {
+            min-height: 100vh;
+            background: rgba(0, 0, 0, 0.45);
             display: flex;
             justify-content: center;
             align-items: center;
-            height: 100vh;
-        }
-
-        .container {
-            margin-top: 50px;
+            padding: 40px 15px;
         }
 
         .form-container {
-            background-color: rgba(255, 255, 255, 0.8); /* Adjust the alpha value (last parameter) to change transparency */
-            padding: 30px;
-            border-radius: 10px;
-            box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.1);
+            background-color: rgba(255, 255, 255, 0.95);
+            padding: 35px;
+            border-radius: 16px;
+            box-shadow: 0 0 25px rgba(0, 0, 0, 0.35);
         }
 
-        .form-group {
-            margin-bottom: 20px;
+        h2 {
+            color: #3f6b2f;
+            font-weight: bold;
+        }
+
+        label {
+            font-weight: bold;
+            color: #333;
         }
 
         .btn-primary {
-            background-color: #314051;
+            background-color: #4f8a3d;
             border: none;
+            padding: 10px 28px;
+            font-weight: bold;
         }
 
             .btn-primary:hover {
-                background-color: #0056b3;
+                background-color: #3f6b2f;
             }
+
+        .btn-secondary {
+            padding: 10px 28px;
+            font-weight: bold;
+        }
+
+        .success-message {
+            color: green;
+            font-weight: bold;
+            margin-top: 12px;
+        }
+
+        .alert-danger {
+            color: red;
+            font-weight: bold;
+            margin-top: 12px;
+            background: none;
+            border: none;
+        }
     </style>
 </head>
+
 <body>
-    <div class="container">
-        <div class="row justify-content-center">
-            <div class="col-md-8">
-                <div class="form-container">
-                    <h2 class="text-center mb-4">Add Book</h2>
-                    @using (Html.BeginForm())
-                    {
-                        @Html.AntiForgeryToken()
+    <div class="page-overlay">
+        <div class="container">
+            <div class="row justify-content-center">
+                <div class="col-md-9">
+                    <div class="form-container">
+                        <h2 class="text-center mb-4">Add New Pet Product</h2>
 
-                        <div class="row">
-                            <div class="col-md-6">
-                                <div class="form-group">
-                                    @Html.LabelFor(model => model.name, htmlAttributes: new { @class = "control-label" })
-                                    @Html.EditorFor(model => model.name, new { htmlAttributes = new { @class = "form-control" } })
-                                    @Html.ValidationMessageFor(model => model.name, "", new { @class = "text-danger" })
+                        @using (Html.BeginForm())
+                        {
+                            @Html.AntiForgeryToken()
+
+                            <div class="row">
+                                <div class="col-md-6">
+
+                                    <div class="form-group">
+                                        <label>Product Name</label>
+                                        @Html.EditorFor(model => model.name, new { htmlAttributes = new { @class = "form-control", placeholder = "Example: Dog Food, Cat Toy" } })
+                                        @Html.ValidationMessageFor(model => model.name, "", new { @class = "text-danger" })
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label>Price</label>
+                                        @Html.EditorFor(model => model.price, new { htmlAttributes = new { @class = "form-control", placeholder = "Example: 49.90" } })
+                                        @Html.ValidationMessageFor(model => model.price, "", new { @class = "text-danger" })
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label>Stock Amount</label>
+                                        @Html.EditorFor(model => model.amount, new { htmlAttributes = new { @class = "form-control", placeholder = "Example: 25" } })
+                                        @Html.ValidationMessageFor(model => model.amount, "", new { @class = "text-danger" })
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label>Category</label>
+                                        @Html.DropDownListFor(model => model.category,
+                                            new SelectList(new[] {
+                                                "Dog Food",
+                                                "Cat Food",
+                                                "Bird Food",
+                                                "Fish Food",
+                                                "Pet Toys",
+                                                "Pet Accessories",
+                                                "Cleaning Products",
+                                                "Treats"
+                                            }),
+                                            "Select Category",
+                                            new { @class = "form-control" })
+                                        @Html.ValidationMessageFor(model => model.category, "", new { @class = "text-danger" })
+                                    </div>
+
                                 </div>
 
-                                <div class="form-group">
-                                    @Html.LabelFor(model => model.price, htmlAttributes: new { @class = "control-label" })
-                                    @Html.EditorFor(model => model.price, new { htmlAttributes = new { @class = "form-control" } })
-                                    @Html.ValidationMessageFor(model => model.price, "", new { @class = "text-danger" })
-                                </div>
+                                <div class="col-md-6">
 
-                                <div class="form-group">
-                                    @Html.LabelFor(model => model.amount, htmlAttributes: new { @class = "control-label" })
-                                    @Html.EditorFor(model => model.amount, new { htmlAttributes = new { @class = "form-control" } })
-                                    @Html.ValidationMessageFor(model => model.amount, "", new { @class = "text-danger" })
-                                </div>
+                                    <div class="form-group">
+                                        <label>Date Added</label>
+                                        @Html.EditorFor(model => model.date, new { htmlAttributes = new { @class = "form-control", placeholder = "Example: 2026-05-13" } })
+                                        @Html.ValidationMessageFor(model => model.date, "", new { @class = "text-danger" })
+                                    </div>
 
-                                <div class="form-group">
-                                    @Html.LabelFor(model => model.category, htmlAttributes: new { @class = "control-label" })
-                                    @Html.DropDownListFor(model => model.category, new SelectList(new[] { "Fantasy", "Romance", "Horror", "Adventure" , "Thriller" , "Mystery" }), "Select Category", new { @class = "form-control" })
-                                    @Html.ValidationMessageFor(model => model.category, "", new { @class = "text-danger" })
+                                    <div class="form-group">
+                                        <label>Product Image URL</label>
+                                        @Html.EditorFor(model => model.image, new { htmlAttributes = new { @class = "form-control", placeholder = "Paste product image link" } })
+                                        @Html.ValidationMessageFor(model => model.image, "", new { @class = "text-danger" })
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label>Suitable Age / Pet Size</label>
+                                        @Html.EditorFor(model => model.age, new { htmlAttributes = new { @class = "form-control", placeholder = "Example: 1" } })
+                                        @Html.ValidationMessageFor(model => model.age, "", new { @class = "text-danger" })
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label>On Sale</label>
+                                        @Html.EditorFor(model => model.onsale, new { htmlAttributes = new { @class = "form-control", placeholder = "Example: false" } })
+                                        @Html.ValidationMessageFor(model => model.onsale, "", new { @class = "text-danger" })
+                                    </div>
+
                                 </div>
                             </div>
-                            <div class="col-md-6">
-                                <div class="form-group">
-                                    @Html.LabelFor(model => model.date, htmlAttributes: new { @class = "control-label" })
-                                    @Html.EditorFor(model => model.date, new { htmlAttributes = new { @class = "form-control" } })
-                                    @Html.ValidationMessageFor(model => model.date, "", new { @class = "text-danger" })
-                                </div>
 
-                                <div class="form-group">
-                                    @Html.LabelFor(model => model.image, htmlAttributes: new { @class = "control-label" })
-                                    @Html.EditorFor(model => model.image, new { htmlAttributes = new { @class = "form-control" } })
-                                    @Html.ValidationMessageFor(model => model.image, "", new { @class = "text-danger" })
-                                </div>
+                            <div class="form-group text-center mt-4">
+                                <button type="submit" class="btn btn-primary">Add Product</button>
 
-                                <div class="form-group">
-                                    @Html.LabelFor(model => model.age, htmlAttributes: new { @class = "control-label" })
-                                    @Html.EditorFor(model => model.age, new { htmlAttributes = new { @class = "form-control" } })
-                                    @Html.ValidationMessageFor(model => model.age, "", new { @class = "text-danger" })
-                                </div>
-                                <div class="form-group">
-                                    @Html.LabelFor(model => model.onsale, htmlAttributes: new { @class = "control-label" })
-                                    @Html.EditorFor(model => model.onsale, new { htmlAttributes = new { @class = "form-control" } })
-                                    @Html.ValidationMessageFor(model => model.onsale, "", new { @class = "text-danger" })
-                                </div>
+                                <div class="success-message">@ViewBag.SuccessMessage</div>
+                                <div class="alert-danger">@ViewBag.DuplicateMessage</div>
                             </div>
-                        </div>
 
-                        <div class="form-group text-center">
-                            <button type="submit" class="btn btn-primary">Add To The Library</button>
-                            <div class="success-message">@ViewBag.SuccessMessage</div>
-                            <div class="alert-danger">@ViewBag.DuplicateMessage</div>
-
-                            @*@Html.ActionLink("Cancel", "Index", null, new { @class = "btn btn-secondary" })*@
-                        </div>
-                        <div class="form-group text-center">
-                            @Html.ActionLink("Cancel", "Index", null, new { @class = "btn btn-secondary" })
-                        </div>
-                    }
+                            <div class="form-group text-center">
+                                @Html.ActionLink("Cancel", "Index", null, new { @class = "btn btn-secondary" })
+                            </div>
+                        }
+                    </div>
                 </div>
             </div>
         </div>
     </div>
-
-    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.16.0/umd/popper.min.js"></script>
-    <script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
-    @section Scripts {
-        @Scripts.Render("~/bundles/jqueryval")
-    }
 </body>
 </html>

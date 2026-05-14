@@ -4,8 +4,6 @@
     ViewBag.Title = "Payment";
 }
 
-
-
 @if (TempData["SuccessMessage"] != null)
 {
     <div class="alert alert-success">
@@ -16,12 +14,31 @@
 @using (Html.BeginForm())
 {
     @Html.AntiForgeryToken()
+
     <style>
         body {
             font-family: Arial, sans-serif;
-            background-image: url('https://watermark.lovepik.com/photo/40023/3030.jpg_wh1200.jpg'); /* Add the path to your background image */
+            background-image: linear-gradient(rgba(0,0,0,0.25), rgba(0,0,0,0.25)), url('https://images.unsplash.com/photo-1517849845537-4d257902454a?q=80&w=2070&auto=format&fit=crop');
             background-size: cover;
+            background-position: center;
             background-repeat: no-repeat;
+            min-height: 100vh;
+            margin: 0;
+        }
+
+        .container-payment {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        h2 {
+            color: white;
+            font-size: 42px;
+            margin-bottom: 30px;
+            text-shadow: 2px 2px 10px rgba(0,0,0,0.4);
         }
 
         .visa-card {
@@ -31,33 +48,33 @@
             justify-content: flex-end;
             width: 500px;
             height: 320px;
-            background-image: radial-gradient( circle 897px at 9% 80.3%, rgba(55, 60, 245, 1) 0%, rgba(234, 161, 15, 0.9) 100.2% );
-            border-radius: 10px;
-            padding: 20px;
+            background: linear-gradient( 135deg, #e6ccb2, #ddb892, #b08968 );
+            border-radius: 25px;
+            padding: 25px;
             font-family: Arial, Helvetica, sans-serif;
             position: relative;
             gap: 15px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.35);
+            border: 1px solid rgba(255,255,255,0.2);
+            backdrop-filter: blur(5px);
+            transition: 0.3s ease;
         }
+
+            .visa-card:hover {
+                transform: translateY(-5px);
+            }
 
         .logoContainer {
             width: 100%;
             display: flex;
-            align-items: center;
             justify-content: flex-end;
-            height: fit-content;
             position: absolute;
-            top: 0;
-            left: 0;
-            padding: 30px;
+            top: 20px;
+            right: 20px;
         }
 
         .svgLogo {
-            height: 40px;
-            width: auto;
-        }
-
-        .inputstyle::placeholder {
-            color: #ffffff;
+            height: 45px;
         }
 
         .inputstyle {
@@ -65,238 +82,255 @@
             border: none;
             outline: none;
             color: white;
-            caret-color: red;
-            font-size: 20px;
-            height: 30px;
+            font-size: 22px;
             letter-spacing: 2px;
+            width: 100%;
         }
+
+            .inputstyle::placeholder {
+                color: rgba(255,255,255,0.85);
+            }
 
         .number-container {
             width: 100%;
-            height: fit-content;
-            display: flex;
-            flex-direction: column;
-        }
-
-        #cardNumber {
-            width: 100%;
-            height: 25px;
+            margin-top: 60px;
         }
 
         .name-date-cvv-container {
             width: 100%;
-            height: 25px;
             display: flex;
-            gap: 10px;
+            gap: 15px;
         }
 
         .name-wrapper {
             width: 60%;
-            height: fit-content;
-            display: flex;
-            flex-direction: column;
         }
 
-        .expiry-wrapper,
-        .cvv-wrapper {
-            width: 30%;
-            height: fit-content;
-            display: flex;
-            flex-direction: column;
+        .expiry-wrapper {
+            width: 25%;
         }
 
         .cvv-wrapper {
-            width: 10%;
-        }
-
-        #expiry,
-        #cvv {
-            width: 100%;
+            width: 15%;
         }
 
         .input-label {
-            font-size: 8px;
-            letter-spacing: 1.5px;
-            color: #e2e2e2;
-            width: 100%;
+            font-size: 10px;
+            letter-spacing: 2px;
+            color: rgba(255,255,255,0.9);
+            margin-bottom: 5px;
+            display: block;
+        }
+
+        .buttons-container {
+            margin-top: 25px;
+            display: flex;
+            gap: 20px;
         }
 
         .Btn {
-            width: 110px;
-            height: 50px;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            background-color: rgba(55, 60, 245, 1);
+            width: 140px;
+            height: 55px;
             border: none;
+            border-radius: 15px;
+            background-color: #b08968;
             color: white;
-            font-weight: 600;
-            gap: 8px;
+            font-size: 18px;
+            font-weight: bold;
             cursor: pointer;
-            box-shadow: 5px 5px 10px rgba(0, 0, 0, 0.103);
-            position: relative;
-            overflow: hidden;
-            transition-duration: .3s;
-            margin-right: 2px;
-            border-radius: 10%
+            transition: 0.3s ease;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.3);
         }
 
-        .svgIcon {
-            width: 16px;
-        }
-
-            .svgIcon path {
-                fill: white;
+            .Btn:hover {
+                background-color: #7f5539;
+                transform: scale(1.05);
             }
 
-        .Btn::before {
-            width: 130px;
-            height: 130px;
-            position: absolute;
-            content: "";
-            background-color: white;
-            border-radius: 100%;
-            left: -130%;
-            top: 0;
-            transition-duration: .3s;
-            mix-blend-mode: difference;
-        }
-
-        .Btn:hover::before {
-            transition-duration: .3s;
-            transform: translate(100%,-50%);
-            border-radius: 0;
-        }
-
-        .Btn:active {
-            transform: translate(5px,5px);
-            transition-duration: .3s;
-        }
-
-        .container {
+        .cancel-button {
+            width: 140px;
+            height: 55px;
+            border-radius: 15px;
+            background-color: #7f5539;
+            color: white;
+            font-size: 18px;
+            font-weight: bold;
+            border: none;
+            text-decoration: none;
             display: flex;
             justify-content: center;
             align-items: center;
-            height: 100vh;
+            transition: 0.3s ease;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.3);
         }
 
-        header {
-            text-align: center;
-            padding: 20px;
-            background-color: #66afe9;
-            color: #f7d082;
-            margin-bottom: 20px;
-        }
-
-            header h1 {
-                margin: 0;
-                font-size: 36px;
-            }
-
-        .nav-links {
-            margin-top: 2px;
-        }
-
-            .nav-links a {
+            .cancel-button:hover {
+                background-color: #5e3b28;
+                transform: scale(1.05);
                 color: white;
                 text-decoration: none;
-                margin-right: 100px;
-                background-color: red;
-                transition: color 0.3s ease;
             }
 
-                .nav-links a:hover {
-                    color: #e2e2e2;
-                }
-
-        .cancel-button {
-            position: relative;
-            font-size: 1.2em;
-            padding: 0.7em 1.4em;
-            background-color: #BF0426;
-            text-decoration: none;
-            border: none;
-            border-radius: 0.5em;
-            color: #DEDEDE;
-            box-shadow: 0.5em 0.5em 0.5em rgba(0, 0, 0, 0.3);
+        .text-danger {
+            color: #ffdddd;
+            font-size: 13px;
         }
 
-            .cancel-button::before {
-                position: absolute;
-                content: '';
-                height: 16;
-                width: 0;
-                top: 0;
-                left: 0;
-                background: linear-gradient(135deg, rgba(33,33,33,1) 0%, rgba(33,33,33,1) 50%, rgba(150,4,31,1) 50%, rgba(191,4,38,1) 60%);
-                border-radius: 5%;
-                box-shadow: 0.2em 0.2em 0.2em rgba(0, 0, 0, 0.3);
-                transition: 0.3s;
+        @@media(max-width:600px) {
+
+            .visa-card {
+                width: 90%;
+                height: auto;
             }
+
+            .buttons-container {
+                flex-direction: column;
+                align-items: center;
+            }
+        }
     </style>
-    <h2 style="color: white;">Payment</h2>
 
-    <div class="visa-card">
-        <div class="logoContainer">
-            <svg xmlns="http://www.w3.org/2000/svg" x="0px" y="0px" width="23" height="23" viewBox="0 0 48 48" class="svgLogo">
-                <path fill="#ff9800" d="M32 10A14 14 0 1 0 32 38A14 14 0 1 0 32 10Z"></path>
-                <path fill="#d50000" d="M16 10A14 14 0 1 0 16 38A14 14 0 1 0 16 10Z"></path>
-                <path fill="#ff3d00" d="M18,24c0,4.755,2.376,8.95,6,11.48c3.624-2.53,6-6.725,6-11.48s-2.376-8.95-6-11.48C20.376,15.05,18,19.245,18,24z"></path>
-            </svg>
-        </div>
-        <div class="number-container">
-            @Html.LabelFor(model => model.cardnum, htmlAttributes: new { @class = "input-label" })
-            @Html.EditorFor(model => model.cardnum, new { htmlAttributes = new { @class = "inputstyle", placeholder = "XXXX XXXX XXXX XXXX", id = "cardNumber", name = "cardNumber", type = "text" } })
-            @Html.ValidationMessageFor(model => model.cardnum, "", new { @class = "text-danger" })
-        </div>
+    <div class="container-payment">
 
-        <div class="name-date-cvv-container">
-            <div class="name-wrapper">
-                @Html.LabelFor(model => model.cardholder, htmlAttributes: new { @class = "input-label" })
-                @Html.EditorFor(model => model.cardholder, new { htmlAttributes = new { @class = "inputstyle", placeholder = "NAME", id = "holderName", type = "text" } })
-                @Html.ValidationMessageFor(model => model.cardholder, "", new { @class = "text-danger" })
+        <h2>Secure Payment</h2>
+
+        <div class="visa-card">
+
+            <div class="logoContainer">
+                <svg xmlns="http://www.w3.org/2000/svg"
+                     width="45"
+                     height="45"
+                     viewBox="0 0 48 48"
+                     class="svgLogo">
+                    <path fill="#ff9800"
+                          d="M32 10A14 14 0 1 0 32 38A14 14 0 1 0 32 10Z"></path>
+                    <path fill="#d50000"
+                          d="M16 10A14 14 0 1 0 16 38A14 14 0 1 0 16 10Z"></path>
+                    <path fill="#ff3d00"
+                          d="M18,24c0,4.755,2.376,8.95,6,11.48c3.624-2.53,6-6.725,
+                           6-11.48s-2.376-8.95-6-11.48C20.376,15.05,18,19.245,18,24z">
+                    </path>
+                </svg>
             </div>
 
-            <div class="expiry-wrapper">
-                @Html.LabelFor(model => model.expdate, htmlAttributes: new { @class = "input-label" })
-                @Html.EditorFor(model => model.expdate, new { htmlAttributes = new { @class = "inputstyle", placeholder = "MM/YY", id = "expiry", type = "text" } })
-                @Html.ValidationMessageFor(model => model.expdate, "", new { @class = "text-danger" })
+            <div class="number-container">
+                @Html.LabelFor(model => model.cardnum,
+                htmlAttributes: new { @class = "input-label" })
+
+                @Html.EditorFor(model => model.cardnum,
+                new
+                {
+                    htmlAttributes = new
+                    {
+                        @class = "inputstyle",
+                        placeholder = "XXXX XXXX XXXX XXXX",
+                        id = "cardNumber",
+                        type = "text"
+                    }
+                })
+
+                @Html.ValidationMessageFor(model => model.cardnum, "",
+                new { @class = "text-danger" })
             </div>
-            <div class="cvv-wrapper">
-                @Html.LabelFor(model => model.cvv, htmlAttributes: new { @class = "input-label" })
-                @Html.EditorFor(model => model.cvv, new { htmlAttributes = new { @class = "inputstyle", placeholder = "*", maxlength = "3", id = "cvv", type = "password" } })
-                @Html.ValidationMessageFor(model => model.cvv, "", new { @class = "text-danger" })
+
+            <div class="name-date-cvv-container">
+
+                <div class="name-wrapper">
+                    @Html.LabelFor(model => model.cardholder,
+                    htmlAttributes: new { @class = "input-label" })
+
+                    @Html.EditorFor(model => model.cardholder,
+                    new
+                    {
+                        htmlAttributes = new
+                        {
+                            @class = "inputstyle",
+                            placeholder = "CARD HOLDER",
+                            id = "holderName",
+                            type = "text"
+                        }
+                    })
+
+                    @Html.ValidationMessageFor(model => model.cardholder,
+                    "",
+                    new { @class = "text-danger" })
+                </div>
+
+                <div class="expiry-wrapper">
+                    @Html.LabelFor(model => model.expdate,
+                    htmlAttributes: new { @class = "input-label" })
+
+                    @Html.EditorFor(model => model.expdate,
+                    new
+                    {
+                        htmlAttributes = new
+                        {
+                            @class = "inputstyle",
+                            placeholder = "MM/YY",
+                            id = "expiry",
+                            type = "text"
+                        }
+                    })
+
+                    @Html.ValidationMessageFor(model => model.expdate,
+                    "",
+                    new { @class = "text-danger" })
+                </div>
+
+                <div class="cvv-wrapper">
+                    @Html.LabelFor(model => model.cvv,
+                    htmlAttributes: new { @class = "input-label" })
+
+                    @Html.EditorFor(model => model.cvv,
+                    new
+                    {
+                        htmlAttributes = new
+                        {
+                            @class = "inputstyle",
+                            placeholder = "***",
+                            maxlength = "3",
+                            id = "cvv",
+                            type = "password"
+                        }
+                    })
+
+                    @Html.ValidationMessageFor(model => model.cvv,
+                    "",
+                    new { @class = "text-danger" })
+                </div>
+
             </div>
         </div>
-    </div>
 
-    <div class="form-group">
-        <div class="nav-links">
-            <input type="hidden" id="hiddenInput" name="hiddenInput" value="">
+        <div class="buttons-container">
+
+            <input type="hidden"
+                   id="hiddenInput"
+                   name="hiddenInput"
+                   value="" />
+
             <button type="submit" class="Btn">
-                Pay
-                <svg class="svgIcon" viewBox="0 0 576 512"><path d="M512 80c8.8 0 16 7.2 16 16v32H48V96c0-8.8 7.2-16 16-16H512zm16 144V416c0 8.8-7.2 16-16 16H64c-8.8 0-16-7.2-16-16V224H528zM64 32C28.7 32 0 60.7 0 96V416c0 35.3 28.7 64 64 64H512c35.3 0 64-28.7 64-64V96c0-35.3-28.7-64-64-64H64zm56 304c-13.3 0-24 10.7-24 24s10.7 24 24 24h48c13.3 0 24-10.7 24-24s-10.7-24-24-24H120zm128 0c-13.3 0-24 10.7-24 24s10.7 24 24 24H360c13.3 0 24-10.7 24-24s-10.7-24-24-24H248z"></path></svg>
+                Pay Now
             </button>
-            <a href="Products" class="cancel-button">Cancel</a>
+
+            <a href="Products" class="cancel-button">
+                Cancel
+            </a>
+
         </div>
+
     </div>
-
-
-
-
 }
+
 @section Scripts {
     @Scripts.Render("~/bundles/jqueryval")
 
-    <!-- Hidden input element -->
-
-    <script>// Retrieve data from localStorage
+    <script>
         var name = localStorage.getItem('name');
         var quantity = localStorage.getItem('quantity');
 
-        // Set value of hidden input to localStorage data
         var hiddenInput = document.getElementById('hiddenInput');
+
         hiddenInput.value = name + ',' + quantity;
     </script>
-  
 }

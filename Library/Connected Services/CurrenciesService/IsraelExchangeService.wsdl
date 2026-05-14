@@ -1,0 +1,242 @@
+<?xml version="1.0" encoding="utf-8"?>
+<wsdl:definitions xmlns:tm="http://microsoft.com/wsdl/mime/textMatching/" xmlns:s="http://www.w3.org/2001/XMLSchema" xmlns:soapenc="http://schemas.xmlsoap.org/soap/encoding/" xmlns:http="http://schemas.xmlsoap.org/wsdl/http/" xmlns:tns="http://tempuri.org/" xmlns:mime="http://schemas.xmlsoap.org/wsdl/mime/" xmlns:soap12="http://schemas.xmlsoap.org/wsdl/soap12/" xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/" targetNamespace="http://tempuri.org/" xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/">
+  <wsdl:types>
+    <s:schema elementFormDefault="qualified" targetNamespace="http://tempuri.org/">
+      <s:element name="GetAllCurrencyRate">
+        <s:complexType />
+      </s:element>
+      <s:element name="GetAllCurrencyRateResponse">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="0" maxOccurs="1" name="GetAllCurrencyRateResult">
+              <s:complexType>
+                <s:sequence>
+                  <s:any minOccurs="0" maxOccurs="unbounded" namespace="http://www.w3.org/2001/XMLSchema" processContents="lax" />
+                  <s:any minOccurs="1" namespace="urn:schemas-microsoft-com:xml-diffgram-v1" processContents="lax" />
+                </s:sequence>
+              </s:complexType>
+            </s:element>
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:element name="GetRateByCurrency">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="0" maxOccurs="1" name="currencyCode" type="s:string" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:element name="GetRateByCurrencyResponse">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="0" maxOccurs="1" name="GetRateByCurrencyResult" type="s:string" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:element name="GetRateByCountry">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="0" maxOccurs="1" name="countryName" type="s:string" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:element name="GetRateByCountryResponse">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="0" maxOccurs="1" name="GetRateByCountryResult" type="s:string" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:element name="GetCountryNames">
+        <s:complexType />
+      </s:element>
+      <s:element name="GetCountryNamesResponse">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="0" maxOccurs="1" name="GetCountryNamesResult">
+              <s:complexType>
+                <s:sequence>
+                  <s:any minOccurs="0" maxOccurs="unbounded" namespace="http://www.w3.org/2001/XMLSchema" processContents="lax" />
+                  <s:any minOccurs="1" namespace="urn:schemas-microsoft-com:xml-diffgram-v1" processContents="lax" />
+                </s:sequence>
+              </s:complexType>
+            </s:element>
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:element name="GetAllCurrencyCodes">
+        <s:complexType />
+      </s:element>
+      <s:element name="GetAllCurrencyCodesResponse">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="0" maxOccurs="1" name="GetAllCurrencyCodesResult">
+              <s:complexType>
+                <s:sequence>
+                  <s:any minOccurs="0" maxOccurs="unbounded" namespace="http://www.w3.org/2001/XMLSchema" processContents="lax" />
+                  <s:any minOccurs="1" namespace="urn:schemas-microsoft-com:xml-diffgram-v1" processContents="lax" />
+                </s:sequence>
+              </s:complexType>
+            </s:element>
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+    </s:schema>
+  </wsdl:types>
+  <wsdl:message name="GetAllCurrencyRateSoapIn">
+    <wsdl:part name="parameters" element="tns:GetAllCurrencyRate" />
+  </wsdl:message>
+  <wsdl:message name="GetAllCurrencyRateSoapOut">
+    <wsdl:part name="parameters" element="tns:GetAllCurrencyRateResponse" />
+  </wsdl:message>
+  <wsdl:message name="GetRateByCurrencySoapIn">
+    <wsdl:part name="parameters" element="tns:GetRateByCurrency" />
+  </wsdl:message>
+  <wsdl:message name="GetRateByCurrencySoapOut">
+    <wsdl:part name="parameters" element="tns:GetRateByCurrencyResponse" />
+  </wsdl:message>
+  <wsdl:message name="GetRateByCountrySoapIn">
+    <wsdl:part name="parameters" element="tns:GetRateByCountry" />
+  </wsdl:message>
+  <wsdl:message name="GetRateByCountrySoapOut">
+    <wsdl:part name="parameters" element="tns:GetRateByCountryResponse" />
+  </wsdl:message>
+  <wsdl:message name="GetCountryNamesSoapIn">
+    <wsdl:part name="parameters" element="tns:GetCountryNames" />
+  </wsdl:message>
+  <wsdl:message name="GetCountryNamesSoapOut">
+    <wsdl:part name="parameters" element="tns:GetCountryNamesResponse" />
+  </wsdl:message>
+  <wsdl:message name="GetAllCurrencyCodesSoapIn">
+    <wsdl:part name="parameters" element="tns:GetAllCurrencyCodes" />
+  </wsdl:message>
+  <wsdl:message name="GetAllCurrencyCodesSoapOut">
+    <wsdl:part name="parameters" element="tns:GetAllCurrencyCodesResponse" />
+  </wsdl:message>
+  <wsdl:portType name="IsraelExchangeServiceSoap">
+    <wsdl:operation name="GetAllCurrencyRate">
+      <wsdl:input message="tns:GetAllCurrencyRateSoapIn" />
+      <wsdl:output message="tns:GetAllCurrencyRateSoapOut" />
+    </wsdl:operation>
+    <wsdl:operation name="GetRateByCurrency">
+      <wsdl:input message="tns:GetRateByCurrencySoapIn" />
+      <wsdl:output message="tns:GetRateByCurrencySoapOut" />
+    </wsdl:operation>
+    <wsdl:operation name="GetRateByCountry">
+      <wsdl:input message="tns:GetRateByCountrySoapIn" />
+      <wsdl:output message="tns:GetRateByCountrySoapOut" />
+    </wsdl:operation>
+    <wsdl:operation name="GetCountryNames">
+      <wsdl:input message="tns:GetCountryNamesSoapIn" />
+      <wsdl:output message="tns:GetCountryNamesSoapOut" />
+    </wsdl:operation>
+    <wsdl:operation name="GetAllCurrencyCodes">
+      <wsdl:input message="tns:GetAllCurrencyCodesSoapIn" />
+      <wsdl:output message="tns:GetAllCurrencyCodesSoapOut" />
+    </wsdl:operation>
+  </wsdl:portType>
+  <wsdl:binding name="IsraelExchangeServiceSoap" type="tns:IsraelExchangeServiceSoap">
+    <soap:binding transport="http://schemas.xmlsoap.org/soap/http" />
+    <wsdl:operation name="GetAllCurrencyRate">
+      <soap:operation soapAction="http://tempuri.org/GetAllCurrencyRate" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="GetRateByCurrency">
+      <soap:operation soapAction="http://tempuri.org/GetRateByCurrency" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="GetRateByCountry">
+      <soap:operation soapAction="http://tempuri.org/GetRateByCountry" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="GetCountryNames">
+      <soap:operation soapAction="http://tempuri.org/GetCountryNames" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="GetAllCurrencyCodes">
+      <soap:operation soapAction="http://tempuri.org/GetAllCurrencyCodes" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+  </wsdl:binding>
+  <wsdl:binding name="IsraelExchangeServiceSoap12" type="tns:IsraelExchangeServiceSoap">
+    <soap12:binding transport="http://schemas.xmlsoap.org/soap/http" />
+    <wsdl:operation name="GetAllCurrencyRate">
+      <soap12:operation soapAction="http://tempuri.org/GetAllCurrencyRate" style="document" />
+      <wsdl:input>
+        <soap12:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap12:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="GetRateByCurrency">
+      <soap12:operation soapAction="http://tempuri.org/GetRateByCurrency" style="document" />
+      <wsdl:input>
+        <soap12:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap12:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="GetRateByCountry">
+      <soap12:operation soapAction="http://tempuri.org/GetRateByCountry" style="document" />
+      <wsdl:input>
+        <soap12:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap12:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="GetCountryNames">
+      <soap12:operation soapAction="http://tempuri.org/GetCountryNames" style="document" />
+      <wsdl:input>
+        <soap12:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap12:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="GetAllCurrencyCodes">
+      <soap12:operation soapAction="http://tempuri.org/GetAllCurrencyCodes" style="document" />
+      <wsdl:input>
+        <soap12:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap12:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+  </wsdl:binding>
+  <wsdl:service name="IsraelExchangeService">
+    <wsdl:port name="IsraelExchangeServiceSoap" binding="tns:IsraelExchangeServiceSoap">
+      <soap:address location="https://renad.org/services/webservices/CurrenciesServices/IsraelExchangeService.asmx" />
+    </wsdl:port>
+    <wsdl:port name="IsraelExchangeServiceSoap12" binding="tns:IsraelExchangeServiceSoap12">
+      <soap12:address location="https://renad.org/services/webservices/CurrenciesServices/IsraelExchangeService.asmx" />
+    </wsdl:port>
+  </wsdl:service>
+</wsdl:definitions>

@@ -1,18 +1,21 @@
 ﻿@model IEnumerable<Library.Models.Book>
 
 @{
-    ViewBag.Title = "Library";
+    ViewBag.Title = "Pet Store";
+
+    double usdRate = ViewBag.UsdRate != null ? (double)ViewBag.UsdRate : 3.7;
+    double eurRate = ViewBag.EurRate != null ? (double)ViewBag.EurRate : 4.0;
 }
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Library</title>
+    <title>Pet Store</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
 
     <style>
-        /* Global Styles */
         * {
             box-sizing: border-box;
             margin: 0;
@@ -21,7 +24,7 @@
 
         body {
             font-family: Arial, sans-serif;
-            background-image: url('https://static.vecteezy.com/system/resources/previews/030/759/702/large_2x/old-books-on-a-wooden-table-in-the-library-selective-focus-book-stack-with-ladder-on-sky-with-clouds-background-free-photo.jpg'); /* Add the path to your background image */
+            background-image: url('https://images.openai.com/static-rsc-4/WAaobys3KbyEdp1OyMLZjxyVETbCEG84eU6pfpSisH3Le6BNU-2DdVRucR14MdYazfNzymHV84ze1CDfajcY3BI5VUZg9QE4dbsHuvb3ipLPz2DGvCkE6JieZS3xdHV0GqT8dVHoFr5wuwFhCshNuuxNAaqpXFAbd3FLWcKpZCIFmws9exsDkg7fPcP0rdSj?purpose=fullsize');
             background-size: cover;
             background-repeat: no-repeat;
         }
@@ -34,11 +37,10 @@
             flex-wrap: wrap;
             justify-content: center;
         }
-        /* Header Styles */
+
         header {
             text-align: center;
             padding: 20px;
-            /*background-color: #66afe9;*/
             color: #fcc16e;
             margin-bottom: 20px;
         }
@@ -62,7 +64,7 @@
                 .nav-links a:hover {
                     color: #66afe9;
                 }
-        /* Product Styles */
+
         .product {
             background-color: #fbebca;
             border-radius: 50px;
@@ -80,8 +82,6 @@
             .product img {
                 width: 100%;
                 height: auto;
-                border-top-left-radius: 5px;
-                border-top-right-radius: 5px;
             }
 
         .product-info {
@@ -104,6 +104,12 @@
                     color: #333;
                 }
 
+        .currency-price {
+            color: #77530a;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
         .Btn {
             width: 140px;
             height: 40px;
@@ -120,11 +126,12 @@
             cursor: pointer;
             transition-duration: 1s;
             overflow: hidden;
+            margin-top: 10px;
         }
 
             .Btn::before {
                 position: absolute;
-                content: "Add To The Cart";
+                content: "Add To Basket";
                 color: #ffd277;
                 display: flex;
                 align-items: center;
@@ -141,11 +148,6 @@
                 background-position: right;
                 transition-duration: 1s;
             }
-
-                .Btn:hover::before {
-                    background-position: right;
-                    transition-duration: 1s;
-                }
 
             .Btn:active {
                 transform: scale(0.95);
@@ -170,31 +172,14 @@
                 background-color: #3b3838;
             }
 
-            .buy-now a {
-                color: #ffd277;
-                text-decoration: none;
-            }
-
-        .search-container2 {
-            position: absolute;
-            top: 20px; /* Adjust this value to your desired distance from the top */
-            right: 20px; /* Adjust this value to your desired distance from the right */
-            display: flex;
-            flex-direction: column; /* Align items vertically */
-            align-items: flex-end; /* Align items to the right */
-            z-index: 1000; /* Ensure the search button appears on top of other elements */
-        }
-
         .search-by-category {
             position: absolute;
-            top: 20px; /* Adjust this value to your desired distance from the top */
-            right: 20px; /* Adjust this value to your desired distance from the right */
+            top: 20px;
+            right: 20px;
             display: flex;
             z-index: 1000;
-            margin-bottom: 1px; /* Add some space below the search by category section */
         }
 
-            /* Style for the select dropdown */
             .search-by-category select {
                 padding: 2px 1px;
                 border: none;
@@ -205,25 +190,10 @@
                 margin-right: 2px;
             }
 
-            /* Style for the search button */
-            .search-by-category button {
-                border: none;
-                background: linear-gradient(to right, rgba(76, 175, 80, 0.5), rgba(46, 139, 87, 0.5)); /* Adjust the opacity of the colors here */
-                color: #ffd277;
-                padding: 5px 5px;
-                border-radius: 5px;
-                cursor: pointer;
-                transition: background 0.3s ease;
-            }
-
-                .search-by-category button:hover {
-                    background: linear-gradient(to right, rgba(76, 175, 80, 0.7), rgba(46, 139, 87, 0.7)); /* Adjust the opacity of the colors here */
-                }
-
         .search-container5 {
             position: absolute;
             top: 20px;
-            left: 20px; /* Adjust this value to your desired distance from the left */
+            left: 20px;
             display: flex;
             align-items: center;
             z-index: 1000;
@@ -246,33 +216,16 @@
             border: none;
             border-radius: 5px;
             cursor: pointer;
-            transition: background-color 0.3s;
         }
-
-            .search-by-price-btn:hover {
-                background-color: #45a049;
-            }
-
-            .search-by-price-btn:active {
-                transform: scale(0.95);
-            }
 
         .search-container {
             position: absolute;
-            top: 80px; /* Adjust this value to your desired distance from the top */
-            right: 25px; /* Adjust this value to your desired distance from the right */
+            top: 80px;
+            right: 25px;
             display: flex;
-            z-index: 1000; /* Ensure the search button appears on top of other elements */
+            z-index: 1000;
         }
 
-        .search-container2 {
-            position: absolute;
-            top: 20px; /* Adjust this value to your desired distance from the top */
-            right: 20px; /* Adjust this value to your desired distance from the right */
-            display: flex;
-            z-index: 1000; /* Ensure the search button appears on top of other elements */
-        }
-        /* Search button style */
         #search-button {
             border: none;
             background: none;
@@ -282,10 +235,6 @@
             font-size: 12px;
             padding: 8px;
         }
-
-            #search-button:hover {
-                color: #66afe9; /* Adjust hover color if needed */
-            }
 
         .cssbuttons-io {
             position: relative;
@@ -300,30 +249,12 @@
             overflow: hidden;
         }
 
-            .cssbuttons-io svg {
-                width: 1.2em;
-                height: 1.2em;
-                margin-left: 0.7em;
-                stroke-width: 2px;
-            }
-
             .cssbuttons-io span {
                 position: relative;
                 z-index: 10;
-                transition: color 0.4s;
                 display: inline-flex;
                 align-items: center;
                 padding: 0.8em 0.9em 0.8em 1.02em;
-            }
-
-            .cssbuttons-io::before,
-            .cssbuttons-io::after {
-                position: absolute;
-                top: 0;
-                left: 0;
-                width: 100%;
-                height: 100%;
-                z-index: 0;
             }
 
             .cssbuttons-io::before {
@@ -333,14 +264,14 @@
                 left: -10%;
                 transform: skew(30deg);
                 transition: transform 0.4s cubic-bezier(0.3, 1, 0.8, 1);
+                position: absolute;
+                top: 0;
+                height: 100%;
+                z-index: 0;
             }
 
             .cssbuttons-io:hover::before {
                 transform: translate3d(100%, 0, 0);
-            }
-
-            .cssbuttons-io:active {
-                transform: scale(0.95);
             }
 
         .modal {
@@ -373,27 +304,6 @@
             font-weight: bold;
         }
 
-            .close:hover,
-            .close:focus {
-                color: black;
-                text-decoration: none;
-                cursor: pointer;
-            }
-
-        #basket-contents {
-            max-height: 300px;
-            overflow-y: auto;
-        }
-
-        .basket-item {
-            border-bottom: 1px solid #ddd;
-            padding: 10px 0;
-        }
-
-            .basket-item:last-child {
-                border-bottom: none;
-            }
-
         .remove-from-basket {
             background-color: #d01323;
             color: white;
@@ -402,10 +312,6 @@
             border-radius: 5px;
             cursor: pointer;
         }
-
-            .remove-from-basket:hover {
-                background-color: #d6303;
-            }
 
         .total-price {
             font-weight: bold;
@@ -423,35 +329,6 @@
             margin-top: 20px;
         }
 
-            .pay-button:hover {
-                background-color: black;
-            }
-
-        .buy-now {
-            background-color: #000000;
-            border: none;
-            color: #ffd277;
-            padding: 10px 20px;
-            text-align: center;
-            text-decoration: none;
-            display: inline-block;
-            font-size: 16px;
-            margin-top: 10px;
-            border-radius: 20px;
-            transition: background-color 0.3s;
-            cursor: pointer;
-            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-        }
-
-            .buy-now:hover {
-                background-color: rgba(0, 0, 0, 0.1);
-            }
-
-            .buy-now:active {
-                transform: translateY(1px);
-                box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-            }
-
         #show-best-seller {
             position: fixed;
             top: 80px;
@@ -459,45 +336,86 @@
             z-index: 1001;
             background: linear-gradient(to right, #ff4500, #ff8c00);
             color: #ffd277;
-            /*#ffd277*/
         }
+        .weather-box {
+            position: fixed;
+            right: 25px;
+            bottom: 170px;
+            width: 260px;
+            padding: 14px;
+            border-radius: 22px;
+            background: rgba(0, 0, 0, 0.78);
+            border: 2px solid #ffd277;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+            text-align: center;
+            z-index: 999;
+        }
+
+
+        .api-box {
+            position: fixed;
+            right: 25px;
+            bottom: 25px;
+            width: 260px;
+            padding: 14px;
+            border-radius: 22px;
+            background: rgba(0, 0, 0, 0.78);
+            border: 2px solid #ffd277;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+            text-align: center;
+            z-index: 999;
+        }
+            .weather-box h2,
+            .api-box h2 {
+                color: #ffd277;
+                font-size: 18px;
+                margin-bottom: 10px;
+            }
+
+            .weather-box p,
+            .api-box p,
+            .api-product {
+                color: white;
+                font-weight: bold;
+                font-size: 14px;
+                margin: 6px 0;
+            }
     </style>
 </head>
 
 <body>
+    <div class="weather-box">
+        <h2>Pet Weather Advice</h2>
+        <p id="weatherTemp">Loading weather...</p>
+        <p id="weatherWind"></p>
+        <p id="petAdvice"></p>
+    </div>
+    <div class="api-box">
+        <h2>Low Stock Alert</h2>
 
-    <div class="search-container">
-
-        <input type="text" id="search-input" placeholder="Search...">
-        <button id="search-button" class="cssbuttons-io">
-            <span>
-                Search
-                <svg viewBox="0 0 19.9 19.7" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title desc" class="svg-icon search-icon">
-                    <title>Search Icon</title>
-                    <desc id="desc">A magnifying glass icon.</desc>
-                    <g stroke="white" fill="none" class="search-path">
-                        <path d="M18.5 18.3l-5.4-5.4" stroke-linecap="square"></path>
-                        <circle r="7" cy="8" cx="8"></circle>
-                    </g>
-                </svg>
-            </span>
-        </button>
+        <div id="lowStockProducts">
+            Loading products...
+        </div>
     </div>
 
+    <div class="search-container">
+        <input type="text" id="search-input" placeholder="Search product...">
+        <button id="search-button" class="cssbuttons-io">
+            <span>Search</span>
+        </button>
+    </div>
 
     <div class="search-container5">
         <input type="number" id="min-price" placeholder="Min Price">
         <span>-</span>
         <input type="number" id="max-price" placeholder="Max Price">
-        <button id="search-price-button" class="search-by-price-btn">
-            Search
-        </button>
-
+        <button id="search-price-button" class="search-by-price-btn">Search</button>
     </div>
+
     <div class="search-by-category">
         <select id="category-select">
             <option value="">Select Category</option>
-            @foreach (var category in Model.Select(book => book.category).Distinct())
+            @foreach (var category in Model.Select(product => product.category).Distinct())
             {
                 <option value="@category">@category</option>
             }
@@ -510,123 +428,121 @@
         </button>
     </div>
 
-
-
     <header>
-        <h1>Library</h1>
+
+        <h1>Pet Store</h1>
         <div class="nav-links">
             <a href="Products">Home</a>
             <a href="Onsale">On Sale</a>
-            <a href="request">Order a book</a>
-            <a href="answer">notifications</a>
+            <a href="request">Request Product</a>
             <a href="#" id="view-basket">View Basket</a>
-            <a href="login">Log-Out    </a>
+            <a href="login">Log-Out</a>
         </div>
-
-
     </header>
+
     <div>
         <button id="show-best-seller" class="cssbuttons-io">
             <span>
                 <i class="fas fa-trophy category-icon"></i>
-                Show Best Seller
+                Top Selling Product
             </span>
         </button>
     </div>
+
     <div class="container">
-
-
         @foreach (var item in Model)
         {
             if (item.amount > 0)
             {
                 <div class="product" data-category="@item.category">
                     <img src="@item.image" alt="@item.name">
+
                     <div class="product-info">
                         <h3>@item.name</h3>
                         <p class="category">Category: @item.category</p>
-                        <p class="amount">Amount: @item.amount</p>
+                        <p class="amount">Stock: @item.amount</p>
+
                         <p class="price">
                             @if (item.onsale.HasValue && item.onsale > 0)
                             {
-                                <span style="text-decoration: line-through;">Price: $@item.price</span><br />
-                                <span style="color: red;">Discounted Price: $@(item.price - (item.price * item.onsale / 100))</span>
-                                <div class="Btn add-to-basket" data-product-id="@item.name" data-product-name="@item.name" data-product-price="@(item.price - (item.price * item.onsale / 100))">Add to Basket</div>
+                                var discountedPrice = item.price - (item.price * item.onsale / 100);
+
+                                <span style="text-decoration: line-through;">Price: ₪@item.price</span><br />
+                                <span style="color: red;">Discounted Price: ₪@discountedPrice</span><br />
+                                <span class="currency-price">USD: $@Math.Round((double)discountedPrice / usdRate, 2)</span><br />
+                                <span class="currency-price">EUR: €@Math.Round((double)discountedPrice / eurRate, 2)</span>
+
+                                <div class="Btn add-to-basket"
+                                     data-product-id="@item.name"
+                                     data-product-name="@item.name"
+                                     data-product-price="@discountedPrice">
+                                    Add to Basket
+                                </div>
                             }
                             else
                             {
-                                <span>Price: $@item.price</span>
-                                <div class="Btn add-to-basket" data-product-id="@item.name" data-product-name="@item.name" data-product-price="@item.price">Add to Basket</div>
+                                <span>Price: ₪@item.price</span><br />
+                                <span class="currency-price">USD: $@Math.Round((double)item.price / usdRate, 2)</span><br />
+                                <span class="currency-price">EUR: €@Math.Round((double)item.price / eurRate, 2)</span>
+
+                                <div class="Btn add-to-basket"
+                                     data-product-id="@item.name"
+                                     data-product-name="@item.name"
+                                     data-product-price="@item.price">
+                                    Add to Basket
+                                </div>
                             }
                         </p>
-                        @*<div class="Btn add-to-basket" data-product-id="@item.name" data-product-name="@item.name" data-product-price="@item.price">Add to Basket</div>*@
-                        @*<button class="buy-now" >Buy Now</button>*@
-                        @*<button onclick="buyNow('@item.name', 1)" class="buy-now">Buy Now</button>*@
-                        <button onclick="sendValueToServer1('@item.name')" id="buy-now" class="buy-now">buy now</button>
+
+                        <button onclick="sendValueToServer1('@item.name')" id="buy-now" class="buy-now">Buy Now</button>
                     </div>
                 </div>
             }
         }
     </div>
 
-
-
-
-    <!-- Modal for displaying basket contents -->
     <div id="basket-modal" class="modal">
         <div class="modal-content">
             <span class="close">&times;</span>
-            <h2>Your Basket</h2>
-            <div id="basket-contents" class="basket-contents">
-                <!-- Basket contents will be displayed here dynamically -->
-            </div>
+            <h2>Your Shopping Basket</h2>
+            <div id="basket-contents" class="basket-contents"></div>
             <p id="total-price" class="total-price"></p>
 
             <button onclick="sendValueToServer()" id="pay-button" class="pay-button">Proceed to Payment</button>
-
         </div>
     </div>
 
-    @*<button onclick="sendValueToServer()">Send Value to Server</button>*@
     <script>
         var basket = [];
         var basketContents;
+
         function sendValueToServer() {
-            console.log(basket);
-
-                localStorage.setItem('name', basket[0].name);
-                localStorage.setItem('quantity', basket[0].quantity);
-
+            localStorage.setItem('name', basket[0].name);
+            localStorage.setItem('quantity', basket[0].quantity);
             window.location.href = 'payment';
+        }
 
-    }
-    function sendValueToServer1(neme) {
-
-
-        localStorage.setItem('name', neme);
-        localStorage.setItem('quantity', 1);
-
-        window.location.href = 'payment';
-
-    }
+        function sendValueToServer1(neme) {
+            localStorage.setItem('name', neme);
+            localStorage.setItem('quantity', 1);
+            window.location.href = 'payment';
+        }
 
         document.addEventListener("DOMContentLoaded", function () {
+            loadWeatherAdvice();
+            loadLowStockProducts();
             const addToBasketButtons = document.querySelectorAll(".add-to-basket");
             const viewBasketLink = document.getElementById("view-basket");
-            const showSaleButton = document.getElementById("show-sale");
             const basketModal = document.getElementById("basket-modal");
             const closeBasketModal = document.querySelector(".close");
-            const payButton = document.getElementById("pay-button");
             const products = document.querySelectorAll(".product");
             const searchInput = document.getElementById("search-input");
             const searchButton = document.getElementById("search-button");
             const minPriceInput = document.getElementById("min-price");
             const maxPriceInput = document.getElementById("max-price");
             const searchPriceButton = document.getElementById("search-price-button");
-            const categorySelect = document.getElementById("category-select");
             const searchButtonCategory = document.getElementById("search-button-category");
             const showBestSellerButton = document.getElementById("show-best-seller");
-            //const products = document.querySelectorAll(".product");
 
             searchButtonCategory.addEventListener("click", function () {
                 const selectedCategory = document.getElementById("category-select").value.trim().toLowerCase();
@@ -646,22 +562,21 @@
                     }
                 });
             });
+
             showBestSellerButton.addEventListener("click", function () {
-                // Sort products by quantity sold in descending order
                 const sortedProducts = [...products].sort((a, b) => {
                     const quantityA = parseInt(a.querySelector(".amount").textContent.split(":")[1].trim());
                     const quantityB = parseInt(b.querySelector(".amount").textContent.split(":")[1].trim());
                     return quantityB - quantityA;
                 });
 
-                // Hide all products
                 products.forEach(product => {
                     product.style.display = "none";
                 });
 
-                // Display only the best seller (top product)
                 sortedProducts[0].style.display = "block";
             });
+
             searchPriceButton.addEventListener("click", function () {
                 const minPrice = parseFloat(minPriceInput.value);
                 const maxPrice = parseFloat(maxPriceInput.value);
@@ -672,22 +587,16 @@
                 }
 
                 products.forEach(product => {
-                    const priceElement = product.querySelector(".price");
-                    const regularPriceElement = priceElement.querySelector("span:not(.discounted)");
-                    const discountedPriceElement = priceElement.querySelector("span.discounted");
-                    let productPrice;
+                    const priceText = product.querySelector(".price").textContent;
+                    const match = priceText.match(/₪([\d.]+)/);
 
-                    if (discountedPriceElement) {
-                        productPrice = parseFloat(discountedPriceElement.textContent.replace("Discounted Price: $", ""));
-                    } else if (regularPriceElement) {
-                        productPrice = parseFloat(regularPriceElement.textContent.replace("Price: $", ""));
-                    } else {
-                        // If no price found, hide the product
+                    if (!match) {
                         product.style.display = "none";
-                        return; // Move to the next product
+                        return;
                     }
 
-                    // Check if the product price falls within the specified range
+                    const productPrice = parseFloat(match[1]);
+
                     if (productPrice >= minPrice && productPrice <= maxPrice) {
                         product.style.display = "block";
                     } else {
@@ -695,6 +604,7 @@
                     }
                 });
             });
+
             addToBasketButtons.forEach(button => {
                 button.addEventListener("click", function () {
                     const productId = this.getAttribute("data-product-id");
@@ -702,9 +612,9 @@
                     const productPrice = parseFloat(this.getAttribute("data-product-price"));
 
                     const existingProductIndex = basket.findIndex(item => item.name == productId);
+
                     if (existingProductIndex !== -1) {
                         basket[existingProductIndex].quantity++;
-                        //basket[existingProductIndex].count++;
                         basket[existingProductIndex].totalPrice += productPrice;
                     } else {
                         basket.push({
@@ -724,13 +634,11 @@
                 event.preventDefault();
                 basketModal.style.display = "block";
             });
-            document.addEventListener("click", function (event) {
-                if (event.target.classList.contains("remove-from-basket")) {
-                    const indexToRemove = parseInt(event.target.getAttribute("data-product-index"));
-                    basket.splice(indexToRemove, 1); // Remove the product from the basket
-                    updateBasketModal(); // Update the basket modal after removing
-                }
+
+            closeBasketModal.addEventListener("click", function () {
+                basketModal.style.display = "none";
             });
+
             searchButton.addEventListener("click", function () {
                 const searchTerm = searchInput.value.trim().toLowerCase();
 
@@ -740,36 +648,15 @@
                 }
 
                 products.forEach(product => {
-                    product.style.display = "none";
-                });
-
-                products.forEach(product => {
                     const productName = product.querySelector(".product-info h3").textContent.toLowerCase();
+
                     if (productName.includes(searchTerm)) {
                         product.style.display = "block";
-                    }
-                });
-            });
-
-
-
-            closeBasketModal.addEventListener("click", function () {
-                basketModal.style.display = "none";
-            });
-
-            showSaleButton.addEventListener("click", function () {
-                products.forEach(product => {
-                    const priceElement = product.querySelector(".price");
-                    const isOnSale = priceElement.querySelector("span");
-                    if (!isOnSale) {
-                        product.style.display = "none";
                     } else {
-                        product.style.display = "block";
+                        product.style.display = "none";
                     }
                 });
             });
-
-
 
             function updateBasketModal() {
                 basketContents = document.getElementById("basket-contents");
@@ -777,61 +664,110 @@
                 let totalPrice = 0;
 
                 basketContents.innerHTML = "";
-                let itemName = "";
-                let itemQuantity = 0;
+
                 basket.forEach((item, index) => {
                     totalPrice += item.totalPrice;
-                    itemName = item.name;
-                    itemQuantity = item.quantity;
-                    //TempData["itemName"] = item.name;
-                    //TempData["itemQuantity"] = item.quantity
-
 
                     const productHTML = `
+                                    <p>${item.name} x ${item.quantity} = ₪${item.totalPrice.toFixed(2)}</p>
+                                    <button class="remove-from-basket" data-product-index="${index}">Remove</button>
+                                `;
 
-                                                        <p>${item.name} x ${item.quantity} = ${item.totalPrice}</p>
-                                                        <button class="remove-from-basket" data-product-index="${index}">Remove</button>
-                                                    `;
                     basketContents.innerHTML += productHTML;
-                    var value1 = item.name
-                    var value2 = item.quantity
-
-
                 });
 
-                totalPriceElement.textContent = `Total Price: $${totalPrice.toFixed(2)}`;
+                totalPriceElement.textContent = `Total Price: ₪${totalPrice.toFixed(2)}`;
 
-
-
-                totalPriceElement.textContent = `Total Price: $${totalPrice.toFixed(2)}`;
-                localStorage.setItem('value', 'value1');
-                localStorage.setItem('value2', 'value2');
-                // Add event listeners for remove buttons
                 const removeFromBasketButtons = document.querySelectorAll(".remove-from-basket");
+
                 removeFromBasketButtons.forEach(button => {
                     button.addEventListener("click", function () {
                         const indexToRemove = parseInt(this.getAttribute("data-product-index"));
-                        basket.splice(indexToRemove, 1); // Remove the product from the basket
-                        updateBasketModal(); // Update the basket modal after removing
+                        basket.splice(indexToRemove, 1);
+                        updateBasketModal();
                     });
                 });
-
             }
-
         });
+        function loadWeatherAdvice() {
 
-    function buyNow(bookName) {
-        // Here you can add logic to increment a counter or keep track of the number of times the button is pressed
-        var quantity = 1; // You can adjust this value or use a counter variable
-        window.location.href = '@Url.Action("payment", new { bookName = "__bookName__", quantity = "__quantity__" })'.replace('__bookName__', bookName).replace('__quantity__', quantity);
-    }
+            fetch("https://api.open-meteo.com/v1/forecast?latitude=32.0853&longitude=34.7818&current=temperature_2m,wind_speed_10m")
+                .then(response => response.json())
+                .then(data => {
 
+                    var temp = data.current.temperature_2m;
+                    var wind = data.current.wind_speed_10m;
+
+                    document.getElementById("weatherTemp").textContent =
+                        "Temperature: " + temp + "°C";
+
+                    document.getElementById("weatherWind").textContent =
+                        "Wind Speed: " + wind + " km/h";
+
+                    if (temp >= 30) {
+                        document.getElementById("petAdvice").textContent =
+                            "Advice: Hot day — keep your pets hydrated!";
+                    }
+                    else if (temp <= 12) {
+                        document.getElementById("petAdvice").textContent =
+                            "Advice: Cold day — keep your pets warm!";
+                    }
+                    else {
+                        document.getElementById("petAdvice").textContent =
+                            "Advice: Great weather for a walk!";
+                    }
+                })
+                .catch(error => {
+
+                    document.getElementById("weatherTemp").textContent =
+                        "Weather service unavailable";
+
+                    console.log(error);
+                });
+        }
+
+        function loadLowStockProducts() {
+
+            fetch("/api/ProductsAPI")
+                .then(response => response.json())
+                .then(data => {
+
+                    let html = "";
+
+                    const lowStock = data.filter(product => product.amount <= 5);
+
+                    if (lowStock.length === 0) {
+
+                        html = `
+                    <div class="api-product">
+                        All products are well stocked
+                    </div>
+                `;
+                    }
+                    else {
+
+                        lowStock.forEach(product => {
+
+                            html += `
+                        <div class="api-product">
+                            ${product.name}<br>
+                            Only ${product.amount} left!
+                        </div>
+                    `;
+                        });
+                    }
+
+                    document.getElementById("lowStockProducts").innerHTML = html;
+                })
+                .catch(error => {
+
+                    document.getElementById("lowStockProducts").innerHTML =
+                        `<div class="api-product">Could not load API</div>`;
+
+                    console.log(error);
+                });
+        }
     </script>
 
 </body>
 </html>
-
-
-
-
-

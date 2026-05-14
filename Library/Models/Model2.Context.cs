@@ -26,6 +26,6 @@ namespace Library.Models
             modelBuilder.Entity<Book>().ToTable("Book");
         }
 
-        public virtual DbSet<Book> Book { get; set; }
+        public virtual DbSet<Book> Product { get; set; }
     }
 }

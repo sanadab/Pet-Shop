@@ -15,7 +15,7 @@
         /* Your CSS styles */
         body {
             font-family: Arial, sans-serif;
-            background-image: url('https://images.alphacoders.com/133/1339726.png'); /* Add the path to your background image */
+            background-image: url('https://images.openai.com/static-rsc-4/EFWVweHqSa6Muwbplerh-LYn3ZAhbbT1pP38I8RoWL_L_pg70Jqx1ZbizWAbn11n-lwbcg2wUolA9e-P-mB1tIgVzarYPou4eDJq7UB1vg9y4VHwqefb837_q25SnNsfYwpmHDiuvT_GPp_534uSqBbp0QE0wtGqp0A07CTuLb_RGHPpkcwgrabOHoKJ1_om?purpose=fullsize'); /* Add the path to your background image */
             background-size: cover;
             background-repeat: no-repeat;
         }
@@ -125,7 +125,17 @@
                 @Html.TextBoxFor(model => model.Email, new { @class = "form-control", required = "required", type = "email" })
                 @Html.ValidationMessageFor(model => model.Email, "", new { @class = "text-danger" })
             </div>
-
+            <div class="form-group">
+                @Html.LabelFor(model => model.UserId)
+                @Html.TextBoxFor(model => model.UserId, new
+                {
+                    @class = "form-control",
+                    required = "required",
+                    pattern = "^[0-9]{9}$",
+                    title = "ID must contain exactly 9 digits"
+                })
+                @Html.ValidationMessageFor(model => model.UserId, "", new { @class = "text-danger" })
+            </div>
             <div class="form-group">
                 @Html.LabelFor(model => model.Password)
                 @Html.PasswordFor(model => model.Password, new { @class = "form-control", required = "required", pattern = "^.{6,}$", title = "Password must be at least 6 characters long" })
@@ -137,20 +147,18 @@
             <div class="alert-danger">@ViewBag.DuplicateMessage</div>
 
         }
-   
+
         <!-- Login button -->
         <a href="@Url.Action("Login", "Table_2")" class="btn btn-login">Login</a>
-   <div>
+        <div>
 
-   </div>
-        <a href="@Url.Action("Products", "Table_2")" class="btn btn-login">Home Page</a>
-    
-    </div>
- 
-    <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
-    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
 
-  
+        </div>
+
+        <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
+        <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+
+
 
 </body>
 </html>

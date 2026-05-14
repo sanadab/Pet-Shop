@@ -1,13 +1,13 @@
 ﻿<!DOCTYPE html>
-
 <html lang="en">
 @{
-    ViewBag.Title = "Admin Page";
+    ViewBag.Title = "Pet Store Admin";
 }
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>@ViewBag.Title</title>
+
     <style>
         html, body {
             height: 100%;
@@ -17,136 +17,363 @@
 
         body {
             font-family: Arial, sans-serif;
-            background-image: url('https://static.vecteezy.com/system/resources/previews/024/948/487/large_2x/top-view-white-office-desk-with-computer-pen-eyeglass-notebook-and-cup-of-coffee-copy-space-mock-up-photo.jpg'); /* Add your beautiful background image here */
+            background-image: linear-gradient(rgba(0,0,0,0.45), rgba(0,0,0,0.45)), url('https://images.unsplash.com/photo-1548199973-03cce0bbc87b?q=80&w=1920&auto=format&fit=crop');
             background-size: cover;
             background-position: center;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+        }
+
+        .overlay {
+            min-height: 100%;
+            padding: 45px 0;
         }
 
         .container {
-            width: 80%; /* Adjust as needed */
-            max-width: 800px;
-            margin: 0 auto; /* Center the container horizontally */
-            background-color: rgba(255, 255, 255, 0.8); /* Semi-transparent white background */
-            border-radius: 10px;
-            box-shadow: 0 0 20px rgba(0, 0, 0, 0.2); /* Soft shadow effect */
-            padding: 20px;
-            margin-top: 10%; /* Adjust as needed */
+            width: 88%;
+            max-width: 1050px;
+            margin: auto;
+            background: rgba(255, 248, 240, 0.96);
+            border-radius: 24px;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.45);
+            overflow: hidden;
         }
 
         .header {
-            background-color: #95ab85;
-            color: #fff;
-            padding: 20px;
-            border-top-left-radius: 10px;
-            border-top-right-radius: 10px;
+            background: linear-gradient(135deg, #6d4c41, #8d6e63, #bcaaa4);
+            color: white;
+            padding: 35px 20px;
             text-align: center;
         }
 
-        h2 {
-            margin: 0;
-            font-size: 24px;
-        }
+            .header h2 {
+                margin: 0;
+                font-size: 38px;
+                letter-spacing: 1px;
+            }
+
+            .header p {
+                margin-top: 10px;
+                font-size: 17px;
+                font-weight: bold;
+                color: #fbe9e7;
+            }
 
         .actions {
-            margin-top: 20px;
+            padding: 25px;
             text-align: center;
+            background-color: #f5ebe0;
+            border-bottom: 1px solid #d7ccc8;
         }
 
             .actions a {
-                margin-right: 10px;
-                color: #3b681a;
+                display: inline-block;
+                margin: 8px;
                 text-decoration: none;
-                transition: color 0.3s ease;
                 font-weight: bold;
-                font-size: 16px;
-                padding: 8px 16px;
-                border-radius: 5px;
-                background-color: #ffffff;
+                font-size: 15px;
+                padding: 12px 22px;
+                border-radius: 30px;
+                transition: 0.3s ease;
+                border: none;
+                color: #5d4037;
+                background-color: white;
+                box-shadow: 0 4px 12px rgba(0,0,0,0.15);
             }
 
                 .actions a:hover {
-                    color: #ffffff;
-                    background-color: #95ab85;
+                    transform: translateY(-2px);
+                    background-color: #8d6e63;
+                    color: white;
                 }
+
+        .add-btn {
+            background-color: #ffb74d !important;
+            color: #4e342e !important;
+        }
+
+            .add-btn:hover {
+                background-color: #fb8c00 !important;
+                color: white !important;
+            }
+
+        .exit-btn {
+            background-color: #8d6e63 !important;
+            color: white !important;
+        }
+
+            .exit-btn:hover {
+                background-color: #5d4037 !important;
+            }
+
+        .table-wrapper {
+            padding: 30px;
+        }
 
         table {
             width: 100%;
             border-collapse: collapse;
-            margin-top: 20px;
+            background-color: rgba(255,255,255,0.95);
+            border-radius: 18px;
+            overflow: hidden;
+            box-shadow: 0 6px 18px rgba(0,0,0,0.12);
         }
 
         th, td {
-            padding: 12px 15px;
+            padding: 18px;
             text-align: left;
-            border-bottom: 1px solid #ddd;
+            border-bottom: 1px solid #efebe9;
         }
 
         th {
-            background-color: #95ab85;
-            font-weight: bold;
-            color: #fff;
-        }
-
-        .book-name {
-            font-size: 18px;
-        }
-
-        .book-actions {
+            background-color: #8d6e63;
+            color: white;
             font-size: 16px;
         }
 
-            .book-actions a {
-                color: #57768a; /* Default color */
-                text-decoration: none;
-                transition: color 0.3s ease;
+        tr:hover {
+            background-color: #fff8f2;
+        }
+
+        .product-name {
+            font-size: 20px;
+            font-weight: bold;
+            color: #4e342e;
+        }
+
+        .product-type {
+            margin-top: 5px;
+            color: #8d6e63;
+            font-size: 14px;
+        }
+
+        .product-actions a {
+            text-decoration: none;
+            font-weight: bold;
+            margin-right: 10px;
+            padding: 9px 16px;
+            border-radius: 20px;
+            transition: 0.3s;
+            display: inline-block;
+        }
+
+            .product-actions a.edit {
+                color: white;
+                background-color: #42a5f5;
             }
 
-                .book-actions a:hover {
-                    color: #ffffff; /* Hover color */
-                    background-color: #245474;
-                }
+            .product-actions a.delete {
+                color: white;
+                background-color: #ef5350;
+            }
 
-                .book-actions a.edit {
-                    color: blue; /* Change edit link color */
-                }
+            .product-actions a.edit:hover {
+                background-color: #1e88e5;
+            }
 
-                .book-actions a.delete {
-                    color: red; /* Change delete link color */
-                }
+            .product-actions a.delete:hover {
+                background-color: #c62828;
+            }
+
+        .empty-message {
+            text-align: center;
+            padding: 35px;
+            color: #795548;
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        @@media screen and (max-width: 768px) {
+
+            .header h2 {
+                font-size: 28px;
+            }
+
+            .actions a {
+                display: block;
+                width: 80%;
+                margin: 10px auto;
+            }
+
+            table, tr, td, th {
+                font-size: 14px;
+            }
+        }
+        .stats-container {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            padding: 25px;
+            background: #fff8f2;
+            border-bottom: 1px solid #d7ccc8;
+        }
+
+        .stat-card {
+            width: 220px;
+            background: linear-gradient(135deg, #6d4c41, #8d6e63);
+            color: white;
+            padding: 20px;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+        }
+
+            .stat-card h3 {
+                margin: 0;
+                font-size: 18px;
+                color: #ffe0b2;
+            }
+
+            .stat-card p {
+                margin-top: 12px;
+                font-size: 28px;
+                font-weight: bold;
+            }
     </style>
 </head>
+
 <body>
-    <div class="container">
-        <div class="header">
-            <h2>Admin</h2>
+
+    <div class="overlay">
+
+        <div class="container">
+
+            <div class="header">
+                <h2>🐾 Pet Store Admin Panel</h2>
+                <p>Manage pet food, toys, accessories, and customer requests</p>
+            </div>
+
+            <div class="actions">
+
+                <a class="add-btn" href="@Url.Action("Create")">
+                    + Add Product
+                </a>
+
+                <a href="@Url.Action("values")">
+                    Sales / Values
+                </a>
+
+                <a href="@Url.Action("reqshow")">
+                    Customer Requests
+                </a>
+
+
+                <a class="exit-btn" href="@Url.Action("Login")">
+                    Exit
+                </a>
+
+            </div>
+            <div class="stats-container">
+
+                <div class="stat-card">
+                    <h3>Total Products</h3>
+                    <p id="totalProducts">0</p>
+                </div>
+
+                <div class="stat-card">
+                    <h3>Total Stock</h3>
+                    <p id="totalStock">0</p>
+                </div>
+
+                <div class="stat-card">
+                    <h3>Low Stock</h3>
+                    <p id="lowStockProducts">0</p>
+                </div>
+
+                <div class="stat-card">
+                    <h3>Average Price</h3>
+                    <p id="averagePrice">₪0</p>
+                </div>
+
+            </div>
+
+            <div class="table-wrapper">
+
+                <table>
+
+                    <tr>
+                        <th>Product Name</th>
+                        <th>Actions</th>
+                    </tr>
+
+                    @if (Model != null)
+                    {
+                        foreach (var item in Model)
+                        {
+                            <tr>
+
+                                <td>
+                                    <div class="product-name">
+                                        🐶 @item.name
+                                    </div>
+
+                                    <div class="product-type">
+                                        Pet food / toy / accessory
+                                    </div>
+                                </td>
+
+                                <td class="product-actions">
+
+                                    <a class="edit"
+                                       href="@Url.Action("Edit", new { id = item.name })">
+                                        Edit
+                                    </a>
+
+                                    <a class="delete"
+                                       href="@Url.Action("Delete", new { id = item.name })">
+                                        Delete
+                                    </a>
+
+                                </td>
+
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="2" class="empty-message">
+                                No products found.
+                            </td>
+                        </tr>
+                    }
+
+                </table>
+
+            </div>
+
         </div>
 
-        <div class="actions">
-            <a href="@Url.Action("Create")">Add Book</a>
-            <a href="values">my-values</a>
-            <a href="reqshow">Requests</a>
-            <a href="amount">Messages</a>
-            <a href="login">Exit</a>
-        </div>
-
-        <table>
-            <tr>
-                <th>Book Name</th>
-                <th>Actions</th>
-            </tr>
-
-            @foreach (var item in Model)
-            {
-                <tr>
-                    <td class="book-name">@item.name</td>
-                    <td class="book-actions">
-                        <a href="@Url.Action("Edit", new { id = item.name })">Edit</a>
-                        @*<a href="@Url.Action("Details", new { id = item.name })">Details</a>*@
-                        <a href="@Url.Action("Delete", new { id = item.name })">Delete</a>
-                    </td>
-                </tr>
-            }
-        </table>
     </div>
+    <script>
+
+    function loadStoreStats() {
+
+        fetch("/api/StoreStatsAPI")
+            .then(response => response.json())
+            .then(data => {
+
+                document.getElementById("totalProducts").textContent =
+                    data.totalProducts;
+
+                document.getElementById("totalStock").textContent =
+                    data.totalStock;
+
+                document.getElementById("lowStockProducts").textContent =
+                    data.lowStockProducts;
+
+                document.getElementById("averagePrice").textContent =
+                    "₪" + parseFloat(data.averagePrice).toFixed(2);
+            })
+            .catch(error => {
+                console.log(error);
+            });
+    }
+
+    loadStoreStats();
+
+    </script>
+
 </body>
 </html>
